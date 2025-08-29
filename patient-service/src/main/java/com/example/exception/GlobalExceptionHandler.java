@@ -1,0 +1,48 @@
+package com.example.exception;
+
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.logging.Logger;
+
+//These exceptions ensure that we don't show unnecessary data as output in console
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(MethodArgumentNotValidException.class )
+    public ResponseEntity<Map<String,String>> handleValidException(MethodArgumentNotValidException ex){
+        Map<String,String> errors = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors().forEach(
+                error -> errors.put(error.getField(),error.getDefaultMessage()));
+
+        return ResponseEntity.badRequest().body(errors); // Here we have used the bad request cause this is a exception
+
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<Map<String,String>> handleEmailAlreadyExistException(
+             EmailAlreadyExistsException ex ){
+        log.warn("Email Exists{}", ex.getMessage());
+
+        Map<String,String> errors = new HashMap<>();
+        errors.put("message", "Email exists already");
+        return ResponseEntity.badRequest().body(errors);
+    }
+
+    @ExceptionHandler(PatientNotFoundException.class)
+    public ResponseEntity<Map<String,String>> handlePatientNotFoundException(PatientNotFoundException ex){
+        log.warn("Patient not found:{}", ex.getMessage());
+
+        Map<String,String> errors = new HashMap<>();
+        errors.put("message", "Patient not found");
+        return ResponseEntity.badRequest().body(errors);
+    }
+}
